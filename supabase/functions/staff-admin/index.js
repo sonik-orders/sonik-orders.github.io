@@ -22,17 +22,19 @@ Deno.serve(async request=>{
    const bearer=request.headers.get('authorization')?.replace(/^Bearer\s+/i,'')||'';
    const {data:{user},error}=await admin.auth.getUser(bearer);
    if(error||!user)fail('Войдите в систему.',401);
-   const {data:profile}=await admin.from('profiles').select('role,active').eq('id',user.id).single();
-   if(profile?.role!=='manager'||!profile.active)fail('Действие доступно менеджеру.',403);
+   const {data:profile}=await admin.from('profiles').select('role,active,shop_access').eq('id',user.id).single();
+   if(profile?.role!=='manager'||!profile.active||profile.shop_access!=='all')fail('Действие доступно менеджеру.',403);
    actor=user.id;
   }
   if(body.action==='create'||body.action==='bootstrap'){
    const {login,name,role,password}=body;
+   const shop_access=role==='warehouse'?'all':body.action==='bootstrap'?'all':body.shop_access;
+   if(!['all','showroom','padel'].includes(shop_access))fail('Выберите доступ к магазину.');
    if(!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(login)||typeof name!=='string'||!name.trim()||name.length>80||!['manager','warehouse'].includes(role)||typeof password!=='string'||password.length<12||password.length>128)fail('Проверьте имя, логин, роль и пароль (не менее 12 символов).');
    if(body.action==='bootstrap'&&role!=='manager')fail('Первым создаётся менеджер.');
-   const {data,error}=await admin.auth.admin.createUser({email:`${login}@showroom.invalid`,password,email_confirm:true,app_metadata:{staff_login:login,staff_name:name.trim(),staff_role:role}});
+   const {data,error}=await admin.auth.admin.createUser({email:`${login}@showroom.invalid`,password,email_confirm:true,app_metadata:{staff_login:login,staff_name:name.trim(),staff_role:role,shop_access}});
    if(error){console.error(JSON.stringify({event:'staff_create_failed',code:error.code,status:error.status}));if(body.action==='bootstrap')await admin.rpc('service_restore_bootstrap',{p_key:request.headers.get('x-bootstrap-key')});fail(error.code==='email_exists'?'Этот логин уже занят.':`Не удалось создать сотрудника (${error.code||'auth_error'}). Проверьте логин и требования к паролю.`);}
-   const {error:profileError}=await admin.from('profiles').upsert({id:data.user.id,login,name:name.trim(),role,active:true});
+   const {error:profileError}=await admin.from('profiles').upsert({id:data.user.id,login,name:name.trim(),role,shop_access,active:true});
    if(profileError){
     await admin.auth.admin.deleteUser(data.user.id);
     if(body.action==='bootstrap')await admin.rpc('service_restore_bootstrap',{p_key:request.headers.get('x-bootstrap-key')});
