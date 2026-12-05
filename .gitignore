@@ -8,3 +8,5 @@ supabase/.temp/
 credentials*
 .github-project.json
 .github-move.json
+__pycache__/
+*.pyc
