@@ -15,11 +15,11 @@ begin
  select * into c from padel_test_ctx;
  if c.manager_id is null or c.warehouse_id is null then raise exception 'Fixture staff missing';end if;
  perform set_config('request.jwt.claim.sub',c.manager_id::text,true);
- data:='{"shop":"padel","destination":"customer","purpose":"customer","recipient":"TEST — DO NOT SHIP","carrier":"sdek","tracking":"103 582 64800","marketplace":"avito"}'::jsonb;
+ data:='{"shop":"padel","destination":"customer","purpose":"customer","recipient":"TEST — DO NOT SHIP","carrier":"sdek","tracking":"103 000 00001","marketplace":"avito"}'::jsonb;
  num:=public.save_shop_order(key,null,null,data,jsonb_build_array(jsonb_build_object('product_id',c.product_id,'name','forged name','size','M','request_mode','exact','requested_qty',51)));
  if public.save_shop_order(key,null,null,data,'[]')<>num then raise exception 'Duplicate order on retry';end if;
  if (select name from public.order_lines where order_id=num)<>'[ROLLBACK TEST] Stock' then raise exception 'Catalog name spoofed';end if;
- if (select tracking from public.orders where id=num)<>'10358264800' then raise exception 'Tracking normalization failed';end if;
+ if (select tracking from public.orders where id=num)<>'10300000001' then raise exception 'Tracking normalization failed';end if;
  if (select reserved from public.inventory where id=c.product_id)<>51 or (select available from public.inventory where id=c.product_id)<>49 then raise exception 'Initial reservation wrong';end if;
  if exists(select 1 from public.orders where shop='showroom') then raise exception 'RLS leaked showroom';end if;
  denied:=false;begin perform public.create_order(gen_random_uuid(),'showroom','shelf','TEST','',null,'[]');exception when insufficient_privilege then denied:=true;end;if not denied then raise exception 'Scoped manager created showroom order';end if;

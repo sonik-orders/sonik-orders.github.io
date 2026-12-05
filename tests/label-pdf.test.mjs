@@ -19,7 +19,7 @@ test('maximum recipient length fits, including long unbroken text',()=>{
  assert.throws(()=>createLabelsPdf({...order,boxes:0},assets),/коробов/);
 });
 test('shipment labels have readable Code 128 and real-size pages',()=>{
- for(const tracking of ['10358264800','P05326588343','80513726567574']){
+ for(const tracking of ['10300000001','P05000000001','80500000000001']){
   const doc=createLabelsPdf({...order,shop:'padel',label_type:'shipment',carrier:'sdek',marketplace:'avito',tracking,recipient:'W'.repeat(250)},assets);
   assert.equal(doc.getNumberOfPages(),3);
   assert.ok(Math.abs(doc.internal.pageSize.getWidth()-75)<.001);
