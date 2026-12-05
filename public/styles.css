@@ -4,3 +4,23 @@
 @media(max-width:900px){.workspace{grid-template-columns:232px minmax(0,1fr);gap:16px;padding:12px 16px 30px}.topbar-inner{padding:16px}.nav{padding:10px 16px}.line-bottom{align-items:flex-start}.route{grid-template-columns:1fr}.route .comment{grid-column:auto}.labels-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:660px){.workspace{display:block;padding:8px 12px 30px}.topbar-inner{padding:14px}.topbar .user{display:none}.nav{padding:8px 12px}.nav button{padding:8px 10px}.nav .new{margin-left:0}.sidebar{margin-bottom:20px}.order-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.order-card{padding:12px}.order-card .order-name{display:none}.order-card .order-meta{font-size:.75rem}.filter{grid-template-columns:1fr 1fr}.detail-head{margin-bottom:16px}.two{grid-template-columns:1fr}.draft-line{grid-template-columns:minmax(0,1fr) 88px 44px;padding:12px}.draft-line .name{grid-column:1/-1}.draft-line .mode{grid-column:1/-1}.draft-line .note{grid-column:1/-1}.labels-grid{grid-template-columns:1fr}.label-box{break-inside:avoid}.auth{margin:28px auto}.panel{padding:16px}.qty{width:74px}}
 @media print{body{background:#fff;color:#000}.no-print{display:none!important}.labels-view{padding:0}.labels-grid{grid-template-columns:1fr 1fr}.label-box{border-color:#000;break-inside:avoid}.label-box .muted{color:#333}a{color:inherit}}
+/* Physical ticket preview and printer media share the PDF's 75 x 120 mm format. */
+@font-face{font-family:LiberationLabel;src:url('fonts/LiberationSans-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:LiberationLabel;src:url('fonts/LiberationSans-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+.labels-view{padding:clamp(8px,2vw,16px);max-width:1100px}
+.labels-grid{grid-template-columns:repeat(auto-fit,75mm);gap:16px;justify-content:start}
+.label-box{position:relative;width:75mm;height:120mm;padding:0;background:#fff;color:#000;border:1px solid #aeb4be;border-radius:0;text-align:left;font-family:LiberationLabel,Arial,sans-serif;overflow:hidden}
+.label-box .label-brand{position:absolute;top:4.5mm;left:5mm;right:5mm;height:6.5mm;border-bottom:.25mm solid #000;font-size:8pt;line-height:1.1;font-weight:700}
+.label-box .label-caption{font-size:8pt;line-height:1.15;font-weight:400}
+.label-box>.label-caption{position:absolute;left:5mm;right:5mm}
+.label-box>.label-caption:nth-child(2){top:15mm}
+.label-box>.label-caption:nth-child(4){top:36mm}
+.label-box h2{position:absolute;top:20mm;left:5mm;right:5mm;font-size:var(--label-id-size,29pt);line-height:1.1;font-weight:700;white-space:nowrap}
+.label-box h3{position:absolute;top:41mm;left:5mm;right:5mm;font-size:29pt;line-height:1.1;font-weight:700}
+.label-box .label-destination{position:absolute;top:59mm;left:5mm;right:5mm;font-size:14pt;line-height:1.15;font-weight:700}
+.label-box .label-purpose{position:absolute;top:69mm;left:5mm;right:5mm;height:9mm;border-bottom:.25mm solid #000;font-size:11pt;line-height:1.15;font-weight:700}
+.label-box .label-recipient{position:absolute;top:81mm;left:5mm;right:5mm}
+.label-box .label-recipient .label-caption{font-size:7.5pt}
+.label-box .label-recipient p{font-size:var(--label-address-size,10pt);line-height:1.15;margin-top:3mm;overflow-wrap:anywhere;white-space:normal}
+@page label-ticket{size:75mm 120mm;margin:0}
+@media print{html,body,#app{margin:0;padding:0;background:#fff}.skip,#toast,dialog{display:none!important}.labels-view{width:75mm;max-width:none;padding:0;margin:0}.labels-grid{display:block}.label-box{page:label-ticket;width:75mm;height:120mm;max-width:none;margin:0;border:0;break-inside:avoid;break-after:page;page-break-after:always}.label-box:last-child{break-after:auto;page-break-after:auto}}
