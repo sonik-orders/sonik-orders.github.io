@@ -1,0 +1,5 @@
+[functions.staff-admin]
+verify_jwt = false
+
+[functions.telegram-dispatch]
+verify_jwt = false

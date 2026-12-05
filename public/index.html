@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="color-scheme" content="light dark">
+ <meta name="referrer" content="no-referrer">
+ <meta name="description" content="Передача и сборка заказов шоурума">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+ <title>Шоурум × Склад</title>
+ <link rel="stylesheet" href="styles.css">
+ <link rel="icon" href="favicon.svg" type="image/svg+xml">
+ <script src="config.js" defer></script>
+ <script src="vendor/supabase.js" defer></script>
+ <script type="module" src="app.js"></script>
+</head>
+<body>
+ <a class="skip" href="#content">К содержимому</a>
+ <div id="app"><div class="loading">Загружаем заказы…</div></div>
+ <div id="toast" role="status" aria-live="polite" hidden></div>
+ <dialog id="confirm-dialog" aria-labelledby="confirm-title"><h2 id="confirm-title"></h2><p id="confirm-text"></p><div class="actions"><button type="button" data-confirm="no">Отмена</button><button type="button" class="primary" data-confirm="yes">Подтвердить</button></div></dialog>
+</body>
+</html>
