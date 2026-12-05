@@ -22,8 +22,9 @@ user=api('/user');owner=user['login']
 metadata_path=root/'.github-project.json'
 if metadata_path.exists():
     metadata=json.loads(metadata_path.read_text(encoding='utf-8'));repo=metadata['repo']
-    if metadata['owner']!=owner:raise RuntimeError('The authorized account differs from the prepared repository owner.')
-    api('/repos/'+owner+'/'+repo)
+    owner=metadata['owner']
+    existing_repository=api('/repos/'+owner+'/'+repo)
+    if not existing_repository.get('permissions',{}).get('admin'):raise RuntimeError('Repository administration is required to configure Pages.')
 else:
     repo='showroom-orders'
     if api('/repos/'+owner+'/'+repo,allowed=(404,)) is not None:
@@ -49,7 +50,7 @@ pages=api(path,allowed=(404,))
 if pages is None:api(path,{'build_type':'workflow'},'POST')
 elif pages.get('build_type')!='workflow':api(path,{'build_type':'workflow'},'PUT')
 api('/repos/'+owner+'/'+repo+'/actions/workflows/pages.yml/dispatches',{'ref':'main'},'POST')
-metadata['site_url']='https://'+owner.lower()+'.github.io/'+repo+'/'
+metadata['site_url']='https://'+owner.lower()+'.github.io/'+('' if repo.lower()==owner.lower()+'.github.io' else repo+'/')
 metadata['commit']=git('rev-parse','HEAD')
 metadata_path.write_text(json.dumps(metadata,indent=2),encoding='utf-8')
 print(json.dumps(metadata))
